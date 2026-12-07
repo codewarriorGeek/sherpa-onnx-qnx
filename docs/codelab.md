@@ -219,14 +219,17 @@ That is exactly what the official Linux build prints for this file. Now try the 
 Duration: 5:00
 
 ```bash
-T=kokoro-int8-multi-lang-v1_0
-/data/sherpa/bin/sherpa-onnx-offline-tts --num-threads=4 --sid=5 \
-  --kokoro-model=$T/model.int8.onnx --kokoro-voices=$T/voices.bin --kokoro-tokens=$T/tokens.txt \
-  --kokoro-lexicon=$T/lexicon-us-en.txt --kokoro-data-dir=$T/espeak-ng-data \
-  --output-filename=/tmp/hello.wav "Speech synthesis is running on QNX eight."
+T=kokoro-multi-lang-v1_0        # or kokoro-int8-multi-lang-v1_0 with model.int8.onnx: smaller, rougher
+/data/sherpa/bin/sherpa-onnx-offline-tts --num-threads=4 --sid=26 \
+  --kokoro-model=$T/model.onnx --kokoro-voices=$T/voices.bin --kokoro-tokens=$T/tokens.txt \
+  --kokoro-lexicon=$T/lexicon-gb-en.txt --kokoro-data-dir=$T/espeak-ng-data \
+  --output-filename=/tmp/hello.wav "Speech synthesis is running on Q N X eight."
 ```
 
-Copy `/tmp/hello.wav` to your PC and listen. Kokoro needs its lexicon file (`--kokoro-lexicon`); the older v0.19 package has none, so use v1.0.
+Copy `/tmp/hello.wav` to your PC and listen. `--sid=26` is the British voice `bm_george` (`--debug=1` prints the list of voices).
+
+Negative
+: **Words missing from the lexicon are skipped silently.** "QNX" is not in it, so "running on QNX" comes out as "running on". The log says `OOV word skipped: 'QNX'` with `--debug=1`. Spell such words out ("Q N X") or add them to the lexicon file. Kokoro also needs its lexicon file at all (`--kokoro-lexicon`): the older v0.19 package has none, so use v1.0.
 
 Negative
 : With the generic kernels Kokoro runs at about 2x real time on 4 vCPUs. Fine for prompts generated in advance; for live speech, use a lighter voice or wait for the x86_64 kernels to be fixed.

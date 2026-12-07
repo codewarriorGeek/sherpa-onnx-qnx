@@ -11,9 +11,10 @@ sherpa-onnx (k2-fsa, Apache-2.0) is a widely used toolkit for on-device speech. 
 | Keyword spotting | zipformer KWS 3.3M, int8 | 3 of 3 test keywords found ("LIGHT UP", "LOVELY CHILD", "FOREVER") |
 | Voice activity detection | Silero VAD | speech found at 0.33 to 16.70 s of the test file, speech-only WAV written |
 | Streaming speech recognition | zipformer en 20M, int8 | test file 0: "AFTER EARLY NIGHTFALL THE YELLOW LAMPS WOULD LIGHT UP HERE AND THERE THE SQUALID QUARTER OF THE BROFFALS", identical to the official Linux build; 0.14 to 0.18 real-time factor |
-| Text to speech | Kokoro multi-lang v1.0, int8 | 3.2 s of speech in 7.0 s (real-time factor 2.2; see "Speed" below) |
+| Text to speech | Kokoro multi-lang v1.0, voice bm_george | natural speech (int8 model: 3.2 s of speech in 7.0 s, real-time factor 2.2; see "Speed" below) |
 
-Log: [`evidence/test_on_qnx_generic.log`](evidence/test_on_qnx_generic.log). Audio: [`evidence/kokoro_on_qnx.wav`](evidence/kokoro_on_qnx.wav).
+Log: [`evidence/test_on_qnx_generic.log`](evidence/test_on_qnx_generic.log).
+Audio, "Speech synthesis is running on Q N X eight, on the target itself.", Kokoro v1.0 full precision, voice bm_george: [rendered on QNX](evidence/kokoro_bm_george_on_qnx.wav) (5.1 s of speech in 18.6 s) and [by the official Linux build](evidence/kokoro_bm_george_linux_reference.wav) for comparison; a listener could not tell them apart.
 
 ## The onnxruntime bug on QNX x86_64
 
