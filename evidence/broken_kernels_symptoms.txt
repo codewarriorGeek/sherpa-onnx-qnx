@@ -1,0 +1,8 @@
+# The same sherpa-onnx binaries and models on QNX 8.0 x86_64 with the default
+# onnxruntime build (x86_64 MLAS assembly kernels), 2026-12-06.
+streaming ASR, test_wavs/0.wav (int8):  { "text": "" ... }          (expected: AFTER EARLY NIGHTFALL ...)
+streaming ASR, test_wavs/0.wav (fp32):  { "text": "HO " ... }
+Kokoro TTS output: every sample at full scale (RMS 32768, max 32768); the official
+Linux build of the same version and model gives RMS 3078, max 15833.
+Keyword spotting: 2 of 3 keywords found (FOREVER missed); with the generic build 3 of 3.
+Not caused by AVX-512: identical results with the VM CPU set to -cpu host,-avx512f,-avx512dq,-avx512cd,-avx512bw,-avx512vl.

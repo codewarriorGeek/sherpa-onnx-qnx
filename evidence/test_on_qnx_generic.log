@@ -1,0 +1,19 @@
+QNX codriver 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+sherpa-onnx version : 2.0.3
+onnxruntime version : 1.23.2
+== 1. keyword spotting (zipformer KWS 3.3M, int8)
+{"start_time":0.00, "keyword": "LIGHT UP", "timestamps": [3.00, 3.04, 3.08, 3.16], "tokens":[" ", "L", "IGHT", " UP"]}
+{"start_time":0.00, "keyword": "LOVELY CHILD", "timestamps": [5.44, 5.60, 5.84, 6.00, 6.04], "tokens":[" LOVE", "LY", " CHI", "L", "D"]}
+{"start_time":0.00, "keyword": "FOREVER", "timestamps": [10.88, 11.04, 11.08], "tokens":[" FOR", "E", "VER"]}
+== 2. voice activity detection (Silero)
+0.326 -- 16.704
+Saved to /tmp/vad_out.wav
+== 3. streaming speech recognition (zipformer 20M, int8)
+Number of threads: 2, Elapsed seconds: 1.2, Audio duration (s): 6.6, Real time factor (RTF) = 1.2/6.6 = 0.18
+{ "text": "AFTER EARLY NIGHTFALL THE YELLOW LAMPS WOULD LIGHT UP HERE AND THERE THE SQUALID QUARTER OF THE BROFFALS"
+Number of threads: 2, Elapsed seconds: 2.3, Audio duration (s): 17, Real time factor (RTF) = 2.3/17 = 0.14
+{ "text": "AS A DIRECT CONSEQUENCE OF THE SIN WHICH MAN THUS PUNISHED HAD GIVEN HER A LOVELY CHILD WHOSE PLACE WAS ON THAT SAME DISHONORED BOSOM TO CONNECT HER PARENT FOR EVER WITH THE RACE AND DESCENT OF MORTALS AND TO BE FINALLY A BLESSED SOUL IN HEAVEN"
+== 4. text to speech (Kokoro multi-lang v1.0, int8, voice am_adam)
+Audio duration: 3.164 s
+Real-time factor (RTF): 6.999/3.164 = 2.212
+Saved to /tmp/kokoro_qnx.wav successfully!

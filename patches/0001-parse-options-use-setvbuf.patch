@@ -1,0 +1,14 @@
+diff --git a/sherpa-onnx/csrc/parse-options.h b/sherpa-onnx/csrc/parse-options.h
+index d92dea7..dafea64 100644
+--- a/sherpa-onnx/csrc/parse-options.h
++++ b/sherpa-onnx/csrc/parse-options.h
+@@ -29,7 +29,8 @@ class ParseOptions {
+     // This is just a convenient place to set the stderr to line
+     // buffering mode, since it's called at program start.
+     // This helps ensure different programs' output is not mixed up.
+-    setlinebuf(stderr);
++    // setvbuf is standard C; setlinebuf is BSD-only (missing on QNX, for example)
++    setvbuf(stderr, nullptr, _IOLBF, 0);
+ #endif
+     RegisterStandard("config", &config_,
+                      "Configuration file to read (this "
