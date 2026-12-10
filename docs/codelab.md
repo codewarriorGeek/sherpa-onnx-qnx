@@ -90,7 +90,7 @@ scp -P 2222 $B/onnxruntime_mlas_test root@127.0.0.1:/data/
 [  FAILED  ] 3507 tests, listed below:
 ```
 
-3,507 tests fail, all in the **x86_64 assembly kernels**: SGEMM, DGEMM, quantized GEMM and NCHWc convolution, even for a 9x9x9 matrix product. Models that rely on them produce garbage: a speech recogniser returns empty text, a voice turns into noise.
+3,507 tests fail, all in the **x86_64 math kernels that use hand-written assembly**: SGEMM, DGEMM, quantized GEMM and NCHWc convolution, even for a 9x9x9 matrix product. Models that rely on them produce garbage: a speech recogniser returns empty text, a voice turns into noise.
 
 **Narrow it down.** MLAS can use portable C++ kernels instead of the assembly ones. `scripts/build_onnxruntime_generic.sh` rebuilds onnxruntime in a separate folder with `-Donnxruntime_FORCE_GENERIC_ALGORITHMS=ON`; with it every test passes (8,412 of 8,412). So the C++ is fine and the assembly is not. The `.S` files are the same ones Linux uses, so suspect the tool that turns them into machine code: the assembler.
 

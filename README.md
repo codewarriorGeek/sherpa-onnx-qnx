@@ -60,6 +60,46 @@ Same QNX VM, 4 vCPUs, same models and inputs:
 
 Kokoro is now fast enough for live replies on the target; with the portable kernels it was not.
 
+## Gallery
+
+Made from the real logs by `docs/images/make_images.py`.
+
+**1.** How it fits together: cross-built on a Linux host with the QNX SDP, run on the QNX 8.0 target with no network.
+![How it fits together: cross-built on a Linux host with the QNX SDP, run on the QNX 8.0 target with no network.](docs/images/01_architecture.png)
+
+**2.** The symptom: with onnxruntime as the port ships it, transcripts come back empty and Kokoro writes 26.8 s of noise. No error.
+![The symptom: with onnxruntime as the port ships it, transcripts come back empty and Kokoro writes 26.8 s of noise. No error.](docs/images/02_symptom.png)
+
+**3.** onnxruntime's own kernel tests on the target: 3,507 of 27,931 fail; a 32x32x32 matrix product returns -0.5 instead of 55,967.
+![onnxruntime's own kernel tests on the target: 3,507 of 27,931 fail; a 32x32x32 matrix product returns -0.5 instead of 55,967.](docs/images/03_kernel_tests_fail.png)
+
+**4.** The failures by kernel family: the x86_64 math kernels.
+![The failures by kernel family: the x86_64 math kernels.](docs/images/04_failures_by_kernel.png)
+
+**5.** Narrowing it down: the portable C++ kernels pass 8,412 of 8,412, so suspect the assembly.
+![Narrowing it down: the portable C++ kernels pass 8,412 of 8,412, so suspect the assembly.](docs/images/05_portable_kernels_pass.png)
+
+**6.** The cause: QNX's x86_64 assembler reads '/' as a comment unless given --divide (first reported in qnx-ports/build-files#355).
+![The cause: QNX's x86_64 assembler reads '/' as a comment unless given --divide (first reported in qnx-ports/build-files#355).](docs/images/06_assembler_quirk.png)
+
+**7.** The fix: one assembler flag in the onnxruntime build; only the 32 assembly files rebuild.
+![The fix: one assembler flag in the onnxruntime build; only the 32 assembly files rebuild.](docs/images/07_fix_in_build.png)
+
+**8.** With --divide: 27,931 of 27,931 kernel tests pass on QNX.
+![With --divide: 27,931 of 27,931 kernel tests pass on QNX.](docs/images/08_kernel_tests_pass.png)
+
+**9.** All four speech capabilities on QNX 8.0, transcripts word for word as on Linux.
+![All four speech capabilities on QNX 8.0, transcripts word for word as on Linux.](docs/images/09_speech_on_qnx.png)
+
+**10.** Checked against the official Linux build: 9 of 9 with the fix, 4 of 9 without.
+![Checked against the official Linux build: 9 of 9 with the fix, 4 of 9 without.](docs/images/10_checks_before_after.png)
+
+**11.** Correct and fast: recognition 0.65 s for 17 s of audio, Kokoro 1.96 s for 5.1 s of speech.
+![Correct and fast: recognition 0.65 s for 17 s of audio, Kokoro 1.96 s for 5.1 s of speech.](docs/images/11_speed.png)
+
+**12.** Back upstream: the one source change sherpa-onnx needs (PR #4473).
+![Back upstream: the one source change sherpa-onnx needs (PR #4473).](docs/images/12_upstream_pr.png)
+
 ## For judges
 
 | What to check | Where |
