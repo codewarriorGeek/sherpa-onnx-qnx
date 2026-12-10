@@ -1,0 +1,208 @@
+{
+ "fps": 30,
+ "scenes": [
+  {
+   "n": 1,
+   "images": [
+    "03"
+   ],
+   "duration": 392,
+   "lines": [
+    {
+     "text": "3,507 of onnxruntime's own tests fail on QNX 8.0 x86_64, as the community port builds it. And nothing tells you.",
+     "src": "audio/01_0.wav",
+     "from": 9,
+     "dur": 365
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "images": [
+    "01"
+   ],
+   "duration": 392,
+   "lines": [
+    {
+     "text": "We set out to bring sherpa-onnx, a popular open-source speech toolkit, to QNX 8.0: wake words, speech recognition and a natural voice, all on the device.",
+     "src": "audio/02_0.wav",
+     "from": 9,
+     "dur": 365
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "images": [
+    "02"
+   ],
+   "duration": 310,
+   "lines": [
+    {
+     "text": "The build worked and the programs ran. But speech recognition printed empty text, and the voice was noise. No crash, no error.",
+     "src": "audio/03_0.wav",
+     "from": 9,
+     "dur": 283
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "images": [
+    "03",
+    "04"
+   ],
+   "duration": 655,
+   "lines": [
+    {
+     "text": "Before blaming the models, we ran onnxruntime's kernel tests on the target: 3,507 failed.",
+     "src": "audio/04_0.wav",
+     "from": 9,
+     "dur": 250
+    },
+    {
+     "text": "A 32 by 32 matrix product returned -0.5 where 55,967 was expected. Every failure was in the x86 math kernels.",
+     "src": "audio/04_1.wav",
+     "from": 268,
+     "dur": 370
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "images": [
+    "05"
+   ],
+   "duration": 344,
+   "lines": [
+    {
+     "text": "With portable C++ kernels, all 8,412 tests passed. So the hand-written assembly was wrong, yet it is the same code Linux uses. We looked at the assembler.",
+     "src": "audio/05_0.wav",
+     "from": 9,
+     "dur": 317
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "images": [
+    "06"
+   ],
+   "duration": 622,
+   "lines": [
+    {
+     "text": "QNX's x86 assembler treats a slash as a comment, unless it gets --divide. So 32 / 4 silently became 32.",
+     "src": "audio/06_0.wav",
+     "from": 9,
+     "dur": 310
+    },
+    {
+     "text": "Another developer reported this root cause first, in the QNX ports tracker (issue 355). We credited it, reproduced it, and pinned it with a test.",
+     "src": "audio/06_1.wav",
+     "from": 328,
+     "dur": 276
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "images": [
+    "07",
+    "08"
+   ],
+   "duration": 406,
+   "lines": [
+    {
+     "text": "The fix is one assembler flag. Only the assembly files rebuild.",
+     "src": "audio/07_0.wav",
+     "from": 9,
+     "dur": 142
+    },
+    {
+     "text": "Then all 27,931 tests pass, including the AVX-512 kernels.",
+     "src": "audio/07_1.wav",
+     "from": 160,
+     "dur": 228
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "images": [
+    "09",
+    "10"
+   ],
+   "duration": 502,
+   "lines": [
+    {
+     "text": "Keyword spotting, voice detection and streaming recognition now work on QNX, word for word what Linux prints.",
+     "src": "audio/08_0.wav",
+     "from": 9,
+     "dur": 233
+    },
+    {
+     "text": "A checker with the expected results written down in advance: 9 of 9. The unfixed build: 4 of 9.",
+     "src": "audio/08_1.wav",
+     "from": 251,
+     "dur": 233
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "images": [
+    "11"
+   ],
+   "duration": 486,
+   "lines": [
+    {
+     "text": "17 seconds of audio transcribed in 0.65 seconds. And here is Kokoro, generated on QNX in under 2 seconds:",
+     "src": "audio/09_0.wav",
+     "from": 9,
+     "dur": 288
+    },
+    {
+     "clip": true,
+     "src": "audio/kokoro.wav",
+     "text": "Kokoro, generated on QNX 8.0: \u201cSpeech synthesis is running on QNX 8, on the target itself.\u201d",
+     "from": 315,
+     "dur": 153
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "images": [
+    "12"
+   ],
+   "duration": 593,
+   "lines": [
+    {
+     "text": "sherpa-onnx needed one source change: a standard C call in place of a BSD one. It is upstream as pull request 4473, and our results are shared with the QNX community ports.",
+     "src": "audio/10_0.wav",
+     "from": 9,
+     "dur": 353
+    },
+    {
+     "text": "A step-by-step codelab teaches the whole path, including how to follow failing tests to a one-flag fix.",
+     "src": "audio/10_1.wav",
+     "from": 371,
+     "dur": 204
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "images": [],
+   "duration": 195,
+   "lines": [
+    {
+     "text": "sherpa-onnx for QNX 8.0. Offline speech, measured and correct. github.com/codewarriorGeek/sherpa-onnx-qnx",
+     "src": "audio/11_0.wav",
+     "from": 9,
+     "dur": 168
+    }
+   ]
+  }
+ ]
+}
