@@ -20,7 +20,7 @@ You will use [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), an open-sourc
 - How to cross-build a large CMake project for QNX 8.0 with a toolchain file
 - How to fix the usual porting gaps: a missing CMake link feature, a BSD-only C function, a library QNX does not have
 - How to find and ship the shared libraries a program needs on the target
-- **Why you run a library's own tests on the target**: here they reveal that onnxruntime's x86_64 math kernels give wrong results on QNX, and how to work around it
+- **Why you run a library's own tests on the target**: here they reveal that onnxruntime's x86_64 math kernels give wrong results on QNX, and lead you to a one-flag assembler fix
 - How to run keyword spotting, VAD, speech recognition and text to speech on QNX
 
 ### What you need
@@ -82,30 +82,37 @@ scp -P 2222 $B/onnxruntime_mlas_test root@127.0.0.1:/data/
 /data/onnxruntime_mlas_test --gtest_brief=1
 ```
 
-On QNX 8.0 x86_64 this prints:
+`scripts/build_onnxruntime.sh` already includes the fix explained below, so your run should end with `27931 tests` passed. To see why the fix is there, here is what the qnx-ports build prints as it comes (`ORT_ASM_DIVIDE=0 scripts/build_onnxruntime.sh`):
 
 ```
-[==========] 24064 tests from 95 test suites ran.
-[  PASSED  ] 21683 tests.
+[==========] 27931 tests from 110 test suites ran.
+[  PASSED  ] 24424 tests.
+[  FAILED  ] 3507 tests, listed below:
 ```
 
-2,381 tests fail, all in the **x86_64 assembly kernels**: SGEMM, DGEMM, quantized GEMM and NCHWc convolution, even for a 9x9x9 matrix product. Models that rely on them produce garbage: a speech recogniser returns empty text, a voice turns into noise.
+3,507 tests fail, all in the **x86_64 assembly kernels**: SGEMM, DGEMM, quantized GEMM and NCHWc convolution, even for a 9x9x9 matrix product. Models that rely on them produce garbage: a speech recogniser returns empty text, a voice turns into noise.
 
-MLAS can use portable C++ kernels instead. Rebuild onnxruntime with them in a separate folder:
+**Narrow it down.** MLAS can use portable C++ kernels instead of the assembly ones. `scripts/build_onnxruntime_generic.sh` rebuilds onnxruntime in a separate folder with `-Donnxruntime_FORCE_GENERIC_ALGORITHMS=ON`; with it every test passes (8,412 of 8,412). So the C++ is fine and the assembly is not. The `.S` files are the same ones Linux uses, so suspect the tool that turns them into machine code: the assembler.
+
+**Find the cause.** MLAS computes its block sizes in assembler expressions such as `.equ .LFgemmYmmElementCount, 32 / .LFgemmElementSize`. Try a one-line version with the QNX assembler and with the Linux one:
 
 ```bash
-JOBS=6 scripts/build_onnxruntime_generic.sh
+printf '.intel_syntax noprefix\n.equ X, 32 / 4\nmov eax, X\n' > div.s
+ntox86_64-as div.s -o a.o && ntox86_64-objdump -d -M intel a.o | grep mov    # mov eax,0x20
+ntox86_64-as --divide div.s -o b.o && ntox86_64-objdump -d -M intel b.o | grep mov    # mov eax,0x8
 ```
 
-It reuses the qnx-ports settings and adds `-Donnxruntime_FORCE_GENERIC_ALGORITHMS=ON`. Run the tests again with the new library:
+QNX's x86_64 assembler treats `/` as the start of a comment unless it is given `--divide`, so `32 / 4` becomes 32. Every kernel then works on blocks of the wrong size. (This root cause was first reported in [qnx-ports/build-files#355](https://github.com/qnx-ports/build-files/issues/355); `tests/test_asm_divide.py` checks it.)
+
+**Fix it.** `scripts/build_onnxruntime.sh` adds `-DCMAKE_ASM_FLAGS="-Wa,--divide"` to the qnx-ports onnxruntime build (when you switch it on in an existing build, only the assembly files are rebuilt). The tests then print:
 
 ```
-[==========] 8412 tests from 82 test suites ran.
-[  PASSED  ] 8412 tests.
+[==========] 27931 tests from 110 test suites ran.
+[  PASSED  ] 27931 tests.
 ```
 
 Positive
-: The generic kernels are slower, but correct. A wrong answer delivered quickly is worse than a right one delivered later, especially in a vehicle.
+: Run a ported library's own tests on the target before you build on it. Here they turned "the model does not work" into a one-line assembler fix, and kept the fast kernels.
 
 ## Cross-build sherpa-onnx
 Duration: 20:00
@@ -154,7 +161,7 @@ scripts/deploy.sh            # to /data/sherpa on root@127.0.0.1:2222
 On the target, check that everything loads:
 
 ```bash
-export LD_LIBRARY_PATH=/data/sherpa/lib-generic:/data/sherpa/lib
+export LD_LIBRARY_PATH=/data/sherpa/lib
 /data/sherpa/bin/sherpa-onnx-version
 ```
 
@@ -209,11 +216,11 @@ Duration: 5:00
 ```
 
 ```
-Real time factor (RTF) = 1.2/6.6 = 0.18
+Real time factor (RTF) = 0.41/6.6 = 0.062
 { "text": "AFTER EARLY NIGHTFALL THE YELLOW LAMPS WOULD LIGHT UP HERE AND THERE THE SQUALID QUARTER OF THE BROFFALS" ...
 ```
 
-That is exactly what the official Linux build prints for this file. Now try the same command with the assembly-kernel library first on the path (`LD_LIBRARY_PATH=/data/sherpa/lib`): the text comes back empty. This is the bug from the testing step, seen from an application.
+That is exactly what the official Linux build prints for this file, 16 times faster than real time. With an onnxruntime built without `--divide`, the same command returns empty text: the bug from the testing step, seen from an application.
 
 ## Text to speech
 Duration: 5:00
@@ -231,15 +238,15 @@ Copy `/tmp/hello.wav` to your PC and listen. `--sid=26` is the British voice `bm
 Negative
 : **Words missing from the lexicon are skipped silently.** "QNX" is not in it, so "running on QNX" comes out as "running on". The log says `OOV word skipped: 'QNX'` with `--debug=1`. Spell such words out ("Q N X") or add them to the lexicon file. Kokoro also needs its lexicon file at all (`--kokoro-lexicon`): the older v0.19 package has none, so use v1.0.
 
-Negative
-: With the generic kernels Kokoro runs at about 2x real time on 4 vCPUs. Fine for prompts generated in advance; for live speech, use a lighter voice or wait for the x86_64 kernels to be fixed.
+Positive
+: With the fixed kernels Kokoro (full precision) speaks 5.1 s of audio in about 2 s on 4 vCPUs, fast enough for live replies. With the portable kernels it took 18.6 s.
 
 ## What you learned
 Duration: 2:00
 
 - Cross-building a big CMake project for QNX 8.0 with a toolchain file, and fixing three typical porting gaps
 - Collecting and shipping shared libraries with `readelf`
-- Running a library's own tests on the target, which caught a silent wrong-results bug that an application would only show as "the model does not work"
+- Running a library's own tests on the target, which caught a silent wrong-results bug that an application would only show as "the model does not work", and tracing it to a one-flag assembler fix
 - Running a full offline speech stack on QNX
 
 Everything here is scripted in the [sherpa-onnx-qnx repository](https://github.com/codewarriorGeek/sherpa-onnx-qnx), with the test logs in `evidence/`.

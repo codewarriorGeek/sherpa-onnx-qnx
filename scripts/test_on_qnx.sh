@@ -1,8 +1,9 @@
 #!/bin/sh
 # Runs the four sherpa-onnx capabilities on the QNX 8.0 target and prints the
 # results. Run ON THE TARGET (ksh), after scripts/deploy.sh:
-#   /data/sherpa/test_on_qnx.sh [LIBDIR]      (default /data/sherpa/lib-generic)
-L=${1:-/data/sherpa/lib-generic}
+#   /data/sherpa/test_on_qnx.sh [LIBDIR]      (default /data/sherpa/lib: onnxruntime built with -Wa,--divide;
+#                                              /data/sherpa/lib-generic: portable kernels, for comparison)
+L=${1:-/data/sherpa/lib}
 export LD_LIBRARY_PATH=$L:/data/sherpa/lib
 cd /data/sherpa/models || exit 1
 B=/data/sherpa/bin
@@ -28,4 +29,4 @@ T=kokoro-multi-lang-v1_0; M=model.onnx
 [ -f $T/$M ] || { T=kokoro-int8-multi-lang-v1_0; M=model.int8.onnx; }
 $B/sherpa-onnx-offline-tts --num-threads=4 --sid=26 --kokoro-model=$T/$M --kokoro-voices=$T/voices.bin \
   --kokoro-tokens=$T/tokens.txt --kokoro-lexicon=$T/lexicon-gb-en.txt --kokoro-data-dir=$T/espeak-ng-data \
-  --output-filename=/tmp/kokoro_qnx.wav "Speech synthesis is running on Q N X eight, on the target itself." 2>&1 | grep -E "Audio duration|Real-time|Saved"
+  --output-filename=${KOUT:-/tmp/kokoro_qnx.wav} "Speech synthesis is running on Q N X eight, on the target itself." 2>&1 | grep -E "Audio duration|Real-time|Saved"

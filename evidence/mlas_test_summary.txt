@@ -1,45 +1,48 @@
-# onnxruntime_mlas_test on QNX 8.0 x86_64 (QEMU/KVM), onnxruntime 1.23.2 (qnx-ports qnx-v1.23.2)
-## default build (x86_64 assembly kernels)
-[==========] 24064 tests from 95 test suites ran. (588573 ms total)
-[  PASSED  ] 21683 tests.
-failures by suite:
-    732 SQNBitGemmBlkBitWidth4BlkLen16
-    186 SQNBitGemmBlkBitWidth4BlkLen64
-    186 SQNBitGemmBlkBitWidth4BlkLen32
-    186 SQNBitGemmBlkBitWidth4BlkLen256
-    186 SQNBitGemmBlkBitWidth4BlkLen128
-    128 DGemm_NoPack_Threaded
-    128 DGemm_NoPack_SingleThread
-     96 SGemm_Packed_Threaded
-     96 SGemm_Packed_SingleThread
-     96 SGemm_NoPack_Threaded
-     96 SGemm_NoPack_SingleThread
-     35 Conv2dNchwc_Threaded
-     35 Conv2dNchwc_SingleThread
-     16 QGemmU8U8_Fp32_Packed_Threaded
-     16 QGemmU8U8_Fp32_Packed_SingleThread
-     16 QGemmU8U8_Fp32_NoPack_Threaded
-     16 QGemmU8U8_Fp32_NoPack_SingleThread
-     16 QGemmU8S8_Fp32_Packed_Threaded
-     16 QGemmU8S8_Fp32_Packed_SingleThread
-     16 QGemmU8S8_Fp32_NoPack_Threaded
-     16 QGemmU8S8_Fp32_NoPack_SingleThread
-     16 QGemmS8U8_Fp32_NoPack_Threaded
-     16 QGemmS8U8_Fp32_NoPack_SingleThread
-     16 QGemmS8S8_Fp32_NoPack_Threaded
-     16 QGemmS8S8_Fp32_NoPack_SingleThread
-      2 Conv2d_Threaded
-      1 SQ8BitGemmKernel
+# onnxruntime_mlas_test on QNX 8.0 x86_64 (QEMU/KVM, -cpu host, AMD Zen 5, 4 vCPU)
+# onnxruntime 1.23.2, qnx-ports branch qnx-v1.23.2, built with qnx-ports/build-files ports/onnxruntime
+# 10 Dec 2026, same VM and CPU settings for both runs
 
-first failure:
-Expected equality of these values:
-  memcmp(Output, OutputReference, OutputElements * sizeof(float))
-    Which is: -1
-  0
-B1/G1/Cpg16/Fpg32/H32/W32/KH32/KW1/Pad0,0,0,0/Dilation1,1/Stride1,1
+## qnx-ports default build (no --divide)
+27931 tests from 110 suites ran; 24424 passed; 3507 failed
+      592 SQNBitGemmBlkBitWidth4BlkLen128
+      592 SQNBitGemmBlkBitWidth4BlkLen16
+      592 SQNBitGemmBlkBitWidth4BlkLen256
+      592 SQNBitGemmBlkBitWidth4BlkLen32
+      592 SQNBitGemmBlkBitWidth4BlkLen64
+       96 DGemm_NoPack_SingleThread
+       96 DGemm_NoPack_Threaded
+       36 SGemm_NoPack_SingleThread
+       36 SGemm_NoPack_Threaded
+       36 SGemm_Packed_SingleThread
+       36 SGemm_Packed_Threaded
+       29 Conv2dNchwc_SingleThread
+       29 Conv2dNchwc_Threaded
+       11 Q4GemmFPBlkQ4Sym128_SingleThread
+       11 Q4GemmFPBlkQ4Sym_SingleThread
+       11 Q4GemmFPBlkQ4Zp8_SingleThread
+        8 QGemmS8S8_Fp32_NoPack_SingleThread
+        8 QGemmS8S8_Fp32_NoPack_Threaded
+        8 QGemmS8U8_Fp32_NoPack_SingleThread
+        8 QGemmS8U8_Fp32_NoPack_Threaded
+        8 QGemmU8S8_Fp32_NoPack_SingleThread
+        8 QGemmU8S8_Fp32_NoPack_Threaded
+        8 QGemmU8S8_Fp32_Packed_SingleThread
+        8 QGemmU8S8_Fp32_Packed_Threaded
+        8 QGemmU8U8_Fp32_NoPack_SingleThread
+        8 QGemmU8U8_Fp32_NoPack_Threaded
+        8 QGemmU8U8_Fp32_Packed_SingleThread
+        8 QGemmU8U8_Fp32_Packed_Threaded
+        7 Q4GemmFPBlkQ4Sym128_Threaded
+        7 Q4GemmFPBlkQ4Sym_Threaded
+        7 Q4GemmFPBlkQ4Zp8_Threaded
+        2 Conv2d_Threaded
+        1 SQ8BitGemmKernel
 
-[  FAILED  ] Conv2d_Threaded.B1/G1/Cpg16/Fpg32/H32/W32/KH32/KW1/Pad0,0,0,0/Dilation1,1/Stride1,1, where GetParam() = B1/G1/Cpg16/Fpg32/H32/W32/KH32/KW1/Pad0,0,0,0/Dilation1,1/Stride1,1 (0 ms)
+## same build with -DCMAKE_ASM_FLAGS=-Wa,--divide
+27931 tests from 110 suites ran; 27931 passed; 0 failed
 
-## generic build (onnxruntime_FORCE_GENERIC_ALGORITHMS=ON)
-[==========] 8412 tests from 82 test suites ran. (351235 ms total)
-[  PASSED  ] 8412 tests.
+## portable C++ kernels (onnxruntime_FORCE_GENERIC_ALGORITHMS=ON), earlier run
+8412 tests from 82 suites ran; 8412 passed; 0 failed (the x86 assembly kernel tests are not built)
+
+## earlier run of the default build with AVX-512 hidden from the VM (-cpu host,-avx512f,...)
+24064 tests from 95 suites ran; 21683 passed; 2381 failed (same suites as above, without the AVX-512 ones)

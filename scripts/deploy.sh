@@ -20,8 +20,8 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 for f in $(ls "$L" | grep -E "^libabsl_.*\.so\.2505\.0\.0$|^libprotobuf\.so\.32$|^libre2\.so\.11$"); do cp -L "$L/$f" "$T/"; done
 "${S[@]}" 'mkdir -p /data/sherpa/bin /data/sherpa/lib /data/sherpa/lib-generic /data/sherpa/models'
 "${C[@]}" "$T"/* "$TARGET:/data/sherpa/lib/"
-"${C[@]}" "$L/libonnxruntime.so.1.23.2" "$TARGET:/data/sherpa/lib/"           # qnx-ports build (assembly kernels)
-"${C[@]}" "$G/libonnxruntime.so.1.23.2" "$TARGET:/data/sherpa/lib-generic/"   # generic kernels: the one that works
+"${C[@]}" "$L/libonnxruntime.so.1.23.2" "$TARGET:/data/sherpa/lib/"           # qnx-ports build with -Wa,--divide (fast assembly kernels)
+[ -f "$G/libonnxruntime.so.1.23.2" ] && "${C[@]}" "$G/libonnxruntime.so.1.23.2" "$TARGET:/data/sherpa/lib-generic/"   # optional: portable C++ kernels (slower)
 "${S[@]}" 'for d in lib lib-generic; do cd /data/sherpa/$d && ln -sf libonnxruntime.so.1.23.2 libonnxruntime.so.1 && ln -sf libonnxruntime.so.1 libonnxruntime.so; done'
 "${C[@]}" "$SB/bin/sherpa-onnx" "$SB/bin/sherpa-onnx-keyword-spotter" "$SB/bin/sherpa-onnx-vad" \
   "$SB/bin/sherpa-onnx-offline-tts" "$SB/bin/sherpa-onnx-version" "$TARGET:/data/sherpa/bin/"

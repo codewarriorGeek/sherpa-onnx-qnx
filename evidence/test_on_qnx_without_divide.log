@@ -1,0 +1,17 @@
+QNX codriver 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+sherpa-onnx version : 2.0.3
+onnxruntime version : 1.23.2
+== 1. keyword spotting (zipformer KWS 3.3M, int8)
+{"start_time":0.00, "keyword": "LIGHT UP", "timestamps": [2.96, 3.00, 3.04, 3.20], "tokens":[" ", "L", "IGHT", " UP"]}
+{"start_time":0.00, "keyword": "LOVELY CHILD", "timestamps": [3.68, 3.92, 4.20, 4.32, 4.36], "tokens":[" LOVE", "LY", " CHI", "L", "D"]}
+== 2. voice activity detection (Silero)
+Saved to /tmp/vad_out.wav
+== 3. streaming speech recognition (zipformer 20M, int8)
+Number of threads: 2, Elapsed seconds: 0.33, Audio duration (s): 6.6, Real time factor (RTF) = 0.33/6.6 = 0.05
+{ "text": ""
+Number of threads: 2, Elapsed seconds: 0.71, Audio duration (s): 17, Real time factor (RTF) = 0.71/17 = 0.042
+{ "text": ""
+== 4. text to speech (Kokoro multi-lang v1.0, voice bm_george)
+Audio duration: 26.800 s
+Real-time factor (RTF): 6.396/26.800 = 0.239
+Saved to /tmp/k_broken.wav successfully!
