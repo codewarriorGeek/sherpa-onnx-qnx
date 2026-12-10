@@ -21,4 +21,4 @@ So beyond float MatMul/Gemm, the flag also fixes the quantized, 4-bit and NCHWc 
 
 `ntox86_64-as` 2.43.0 (qnx800) shows the same `.equ X, 32 / 4` result you describe (0x20 without `--divide`, 0x8 with it).
 
-Scripts and logs: https://github.com/codewarriorGeek/sherpa-onnx-qnx (`evidence/mlas_test_summary.txt`, `tests/test_asm_divide.py`). Thank you for tracking down the cause.
+Scripts and logs: https://github.com/codewarriorGeek/sherpa-onnx-qnx (`evidence/mlas_test_summary.txt`, `tests/test_asm_divide.py`). Thank you for tracking down the cause. If it helps, we are happy to open a pull request with your `common.mk` patch (credited to you), unless you are already preparing one.
