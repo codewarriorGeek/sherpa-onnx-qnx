@@ -1,9 +1,9 @@
 {
-  "name": "docktab-video",
+  "name": "sherpa-qnx-video",
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render DockTab out/docktab-demo.mp4"
+    "render": "remotion render src/index.ts Sherpa out/raw.mp4 --codec=h264 --video-bitrate=16M"
   },
   "dependencies": {
     "@remotion/cli": "4.0.542",

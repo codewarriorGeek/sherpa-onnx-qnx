@@ -16,13 +16,17 @@ if [[ ! -d $SRC ]]; then
   git clone -q https://github.com/k2-fsa/sherpa-onnx.git "$SRC"
   git -C "$SRC" checkout -q "$REV"
 fi
+[[ $(git -C "$SRC" rev-parse HEAD) == "$REV" ]] || echo "warning: $SRC is not at the tested revision $REV" >&2
 for p in "$HERE"/../patches/*.patch; do   # the QNX source fixes, applied once
-  if git -C "$SRC" apply --check "$p" 2>/dev/null; then git -C "$SRC" apply "$p" && echo "applied $(basename "$p")"; fi
+  if git -C "$SRC" apply --check "$p" 2>/dev/null; then git -C "$SRC" apply "$p" && echo "applied $(basename "$p")"
+  elif git -C "$SRC" apply --reverse --check "$p" 2>/dev/null; then echo "already applied $(basename "$p")"
+  else echo "patch does not apply: $(basename "$p")" >&2; exit 1; fi
 done
 # the QNX ports install into the SDP's usr/local by default; a staging folder also works
-hdr=$(dirname "$(find "$STAGE" "$QNX_TARGET/usr/local/include" -name onnxruntime_cxx_api.h 2>/dev/null | head -1)")
-lib=$(dirname "$(find "$STAGE" "$QNX_TARGET/x86_64/usr/local/lib" -name 'libonnxruntime.so' 2>/dev/null | head -1)")
-[[ -d $hdr && -d $lib ]] || { echo "onnxruntime not found in $STAGE" >&2; exit 1; }
+hf=$(find "$STAGE" "$QNX_TARGET/usr/local/include" -name onnxruntime_cxx_api.h 2>/dev/null | head -1)
+lf=$(find "$STAGE" "$QNX_TARGET/x86_64/usr/local/lib" -name 'libonnxruntime.so' 2>/dev/null | head -1)
+[[ -n $hf && -n $lf ]] || { echo "onnxruntime not found in $STAGE or the SDP: run scripts/build_onnxruntime.sh first" >&2; exit 1; }
+hdr=$(dirname "$hf"); lib=$(dirname "$lf")
 export SHERPA_ONNXRUNTIME_INCLUDE_DIR=$hdr SHERPA_ONNXRUNTIME_LIB_DIR=$lib
 # QNX has POSIX threads in libc and no libpthread, but a dependency
 # (simple-sentencepiece) links "pthread" unconditionally: an empty archive

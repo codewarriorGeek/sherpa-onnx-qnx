@@ -1,8 +1,9 @@
 """Copies images, narration and the Kokoro clip into public/ and writes src/data.json (30 fps)."""
 import json, os, shutil, wave
+os.chdir(os.path.dirname(os.path.abspath(__file__)))   # never touch another folder's public/
 FPS, LEAD, GAP, TAIL = 30, 0.3, 0.3, 0.6
-IMG = os.path.expanduser("~/hackathons/qnx/sherpa-onnx-qnx/docs/images")
-KOK = os.path.expanduser("~/hackathons/qnx/sherpa-onnx-qnx/evidence/kokoro_bm_george_on_qnx.wav")
+IMG = os.path.abspath("../../images")
+KOK = os.path.abspath("../../../evidence/kokoro_bm_george_on_qnx.wav")
 shutil.rmtree("public", ignore_errors=True)
 os.makedirs("public/audio"); os.makedirs("public/img")
 for f in os.listdir(IMG):

@@ -1,59 +1,59 @@
-# Video script: sherpa-onnx for QNX 8.0 (draft v1, 11 Dec 2026)
+# Video script: sherpa-onnx for QNX 8.0 (v2, 11 Dec 2026)
 
-Target 2:30 to 2:50. Narration: Phonon, voice Trevor. Each line: on-screen caption, then the spoken text fed to the voice (numbers and names spelled for speech).
-Visuals: the gallery images in docs/images/ (rendered from real logs) and Kokoro audio generated on QNX (evidence/kokoro_bm_george_on_qnx.wav). Every number on screen is in CLAIMS.md.
+About 2:46. Narration: Phonon, voice Trevor, first person. Each line: the on-screen caption, then the text given to the voice (numbers and names spelled for speech).
+Visuals: the gallery images in docs/images/ (rendered from real logs) and the Kokoro clip generated on QNX (evidence/kokoro_bm_george_on_qnx.wav). Every number on screen is in CLAIMS.md.
 
 ## 1. Hook (images 03)
-- 3,507 of onnxruntime's own tests fail on QNX 8.0 x86_64, as the community port builds it. And nothing tells you.
-  - spoken: Three thousand, five hundred and seven. That many of onyx runtime's own tests fail on Q N X eight, on x eighty-six, as the community port builds it. And nothing tells you.
+- Porting a speech toolkit to QNX 8.0, I found 3,507 of onnxruntime's own tests failing on x86_64. Nothing had warned me.
+  - spoken: Porting a speech toolkit to Q N X eight, I found three thousand five hundred and seven of onyx runtime's own tests failing on x eighty-six. Nothing had warned me.
 
 ## 2. What we set out to do (images 01)
-- We set out to bring sherpa-onnx, a popular open-source speech toolkit, to QNX 8.0: wake words, speech recognition and a natural voice, all on the device.
-  - spoken: We set out to bring sherpa onyx, a popular open-source speech toolkit, to Q N X eight. Wake words, speech recognition and a natural voice, all on the device.
+- The goal was sherpa-onnx, a popular open-source speech toolkit, running on QNX 8.0: wake words, speech recognition and a natural voice, all on the device.
+  - spoken: The goal was to get sherpa onyx, a popular open-source speech toolkit, running on Q N X eight: wake words, speech recognition and a natural voice, all on the device.
 
 ## 3. The symptom (images 02)
-- The build worked and the programs ran. But speech recognition printed empty text, and the voice was noise. No crash, no error.
-  - spoken: The build worked, and the programs ran. But speech recognition printed empty text, and the voice was noise. No crash, no error.
+- Everything built and ran. But the recogniser printed empty text and the voice came out as noise, without a single error message.
+  - spoken: Everything built and ran. But the recogniser printed empty text, and the voice came out as noise, without a single error message.
 
 ## 4. Run the library's own tests (images 03, 04)
-- Before blaming the models, we ran onnxruntime's kernel tests on the target: 3,507 failed.
-  - spoken: So before blaming the models, we ran onyx runtime's own kernel tests on the target. Three thousand, five hundred and seven failed.
-- A 32 by 32 matrix product returned -0.5 where 55,967 was expected. Every failure was in the x86 math kernels.
-  - spoken: A thirty-two by thirty-two matrix product returned minus zero point five, where fifty-five thousand, nine hundred and sixty-seven was expected. Every failure was in the x eighty-six math kernels.
+- Before blaming the models, I ran onnxruntime's own kernel tests on the target. 3,507 of them failed.
+  - spoken: Before blaming the models, I ran onyx runtime's own kernel tests on the target. Three thousand five hundred and seven of them failed.
+- One example: a 32 by 32 matrix multiply returned -0.5 instead of 55,967. All the failures were in the x86 math kernels.
+  - spoken: One example: a thirty-two by thirty-two matrix multiply returned minus zero point five instead of fifty-five thousand nine hundred and sixty-seven. All the failures were in the x eighty-six math kernels.
 
 ## 5. Narrow it down (images 05)
-- With portable C++ kernels, all 8,412 tests passed. So the hand-written assembly was wrong, yet it is the same code Linux uses. We looked at the assembler.
-  - spoken: With portable C plus plus kernels, every test passed. So the hand-written assembly was wrong, yet it is the same code Linux uses. We looked at the assembler.
+- With the portable C++ kernels, all 8,412 tests passed. So the problem was in the hand-written assembly, even though Linux runs the same files without trouble. That pointed at the assembler.
+  - spoken: With the portable C plus plus kernels, all eight thousand four hundred and twelve tests passed. So the problem was in the hand-written assembly, even though Linux runs the same files without trouble. That pointed at the assembler.
 
 ## 6. The cause (images 06)
-- QNX's x86 assembler treats a slash as a comment, unless it gets --divide. So 32 / 4 silently became 32.
-  - spoken: Q N X's x eighty-six assembler treats a slash as a comment, unless it gets the divide option. So thirty-two divided by four silently became thirty-two.
-- Another developer reported this root cause first, in the QNX ports tracker (issue 355). We credited it, reproduced it, and pinned it with a test.
-  - spoken: Another developer reported this root cause first, in the Q N X ports tracker. We credited it, reproduced it, and pinned it with a test.
+- It turns out QNX's x86 assembler reads a slash as the start of a comment unless you pass --divide. So 32 / 4 came out as 32.
+  - spoken: It turns out Q N X's x eighty-six assembler reads a slash as the start of a comment, unless you pass the divide option. So thirty-two divided by four came out as thirty-two.
+- Another developer had already reported this on the QNX ports issue tracker (issue 355). I reproduced it here and added a test for it.
+  - spoken: Another developer had already reported this on the Q N X ports issue tracker. I reproduced it here and added a test for it.
 
 ## 7. The fix (images 07, 08)
-- The fix is one assembler flag. Only the assembly files rebuild.
-  - spoken: The fix is one assembler flag. Only the assembly files rebuild.
-- Then all 27,931 tests pass, including the AVX-512 kernels.
-  - spoken: Then all twenty-seven thousand, nine hundred and thirty-one tests pass, including the A V X five twelve kernels.
+- The fix is a single assembler flag, and only the assembly files need rebuilding.
+  - spoken: The fix is a single assembler flag, and only the assembly files need rebuilding.
+- After that, all 27,931 tests pass, AVX-512 kernels included.
+  - spoken: After that, all twenty-seven thousand nine hundred and thirty-one tests pass, A V X five twelve kernels included.
 
 ## 8. Speech on QNX, checked (images 09, 10)
-- Keyword spotting, voice detection and streaming recognition now work on QNX, word for word what Linux prints.
-  - spoken: Now keyword spotting, voice detection and streaming recognition work on Q N X, word for word what Linux prints.
-- A checker with the expected results written down in advance: 9 of 9. The unfixed build: 4 of 9.
-  - spoken: A checker with the expected results written down in advance scores nine of nine. The unfixed build scores four of nine.
+- Keyword spotting, voice detection and streaming recognition now give the same output on QNX as on Linux, word for word.
+  - spoken: Keyword spotting, voice detection and streaming recognition now give the same output on Q N X as on Linux, word for word.
+- I wrote down the expected results before running anything. The fixed build passes 9 of 9 checks; the broken one passes 4.
+  - spoken: I wrote down the expected results before running anything. The fixed build passes nine of nine checks. The broken one passes four.
 
 ## 9. Fast (images 11)
-- 17 seconds of audio transcribed in 0.65 seconds. And here is Kokoro, generated on QNX in under 2 seconds:
-  - spoken: And it is fast. Seventeen seconds of audio are transcribed in under a second. Here is Kokoro's voice, generated on Q N X in under two seconds.
+- It's quick, too: 17 seconds of audio transcribed in 0.65 seconds. This is the Kokoro voice, generated on QNX in under 2 seconds:
+  - spoken: It's quick, too: seventeen seconds of audio transcribed in well under a second. This is the Kokoro voice, generated on Q N X in under two seconds.
 - [Kokoro clip generated on QNX, 5.1 s: "Speech synthesis is running on QNX 8, on the target itself."]
 
 ## 10. Upstream and the codelab (images 12)
-- sherpa-onnx needed one source change: a standard C call in place of a BSD one. It is upstream as pull request 4473, and our results are shared with the QNX community ports.
-  - spoken: Sherpa onyx needed just one source change: a standard C call in place of a B S D one. We sent it upstream as a pull request, and shared our results with the Q N X community ports.
-- A step-by-step codelab teaches the whole path, including how to follow failing tests to a one-flag fix.
-  - spoken: And a step-by-step codelab teaches the whole path, including how to follow failing tests to a one-flag fix.
+- sherpa-onnx itself needed one small code change: a standard C call instead of a BSD-only one. I've sent it upstream as pull request 4473, and posted my test results on the QNX ports issue.
+  - spoken: Sherpa onyx itself needed one small code change: a standard C call instead of a B S D only one. I've sent it upstream as a pull request, and posted my test results on the Q N X ports issue.
+- The codelab walks through all of it step by step, including how I traced the failing tests down to that one flag.
+  - spoken: The codelab walks through all of it, step by step, including how I traced the failing tests down to that one flag.
 
-## 11. Close (images title card)
-- sherpa-onnx for QNX 8.0. Offline speech, measured and correct. github.com/codewarriorGeek/sherpa-onnx-qnx
-  - spoken: Sherpa onyx on Q N X eight. Offline speech, measured, and correct.
+## 11. Close (images )
+- Scripts, logs and the codelab are on GitHub: github.com/codewarriorGeek/sherpa-onnx-qnx. Thanks for watching.
+  - spoken: The scripts, logs and the codelab are all on GitHub. Thanks for watching.
