@@ -33,7 +33,7 @@ You will use [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), an open-sourc
 ## Set up the build host
 Duration: 10:00
 
-The SDP runs on Linux. We keep it in an Ubuntu 24.04 container (distrobox) so the host stays clean.
+The SDP runs on Linux. We keep it in an Ubuntu 24.04 container (distrobox) so the build tools stay out of the host system. Note that distrobox shares your home folder with the container by default, so the build can read and write it (including `~/.ssh`); create the box with `--home ~/qnx-box` if you want it kept apart.
 
 ```bash
 distrobox create -n qnx2404 -i ubuntu:24.04

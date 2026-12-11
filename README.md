@@ -137,4 +137,4 @@ python3 tests/check_qnx_log.py run.log --max-tts-rtf 1.0          # 9 of 9
 
 ## Licence
 
-This repository's scripts, patch and documents: Apache-2.0 ([LICENSE](LICENSE)). sherpa-onnx: Apache-2.0. onnxruntime: MIT. Models: see each model's licence in its sherpa-onnx release (Kokoro: Apache-2.0; Silero VAD: MIT; the zipformer models: Apache-2.0).
+This repository's scripts, patch and documents: Apache-2.0 ([LICENSE](LICENSE)). sherpa-onnx: Apache-2.0. onnxruntime: MIT. Models: see each model's licence in its sherpa-onnx release (Kokoro: Apache-2.0; Silero VAD: MIT; the zipformer models: Apache-2.0). The Kokoro package also contains espeak-ng data (GPL-3.0), which `scripts/deploy.sh` copies to the target unchanged. The test audio in the zipformer packages comes from LibriSpeech (CC BY 4.0); the keyword-spotting model was trained on GigaSpeech, which has its own terms. None of these models or recordings are stored in this repository; `scripts/fetch_models.sh` downloads them from sherpa-onnx's releases.
