@@ -8,8 +8,8 @@ const { fontFamily } = loadFont("normal", { weights: ["400", "600", "700"], subs
 const { fontFamily: mono } = loadMono("normal", { weights: ["400", "500"], subsets: ["latin"] });
 const C = { bg: "#0b0f14", ink: "#e6edf3", dim: "#8b949e", ok: "#3fb950", bad: "#f85149", acc: "#58a6ff", warn: "#d29922" };
 
-type Line = { text: string; src: string; from: number; dur: number; clip?: boolean };
-type Scene = { n: number; images: string[]; duration: number; lines: Line[] };
+type Line = { text: string; src: string; from: number; dur: number; clip?: string; img?: string | null };
+type Scene = { n: number; duration: number; lines: Line[] };
 const scenes = data.scenes as Scene[];
 const IMGS: Record<string, string> = {
   "01": "01_architecture", "02": "02_symptom", "03": "03_kernel_tests_fail", "04": "04_failures_by_kernel",
@@ -21,10 +21,11 @@ const fade = (f: number, a: number, len = 10) => interpolate(f, [a, a + len], [0
 
 // big number cards, timed to the start of a narration line: [scene, line, big, small, colour]
 const CARDS: [number, number, string, string, string][] = [
+  [4, 0, "3,507", "of onnxruntime's kernel tests fail on QNX", C.bad],
   [4, 1, "-0.5", "returned, where 55,967 was expected", C.bad],
-  [6, 0, "32 / 4 = 32", "without --divide", C.bad],
-  [7, 1, "27,931 of 27,931", "kernel tests pass with --divide", C.ok],
-  [8, 1, "9 of 9", "checks vs the official Linux build (unfixed: 4 of 9)", C.ok],
+  [5, 0, "32 / 4 = 32", "without --divide", C.bad],
+  [6, 0, "27,931 of 27,931", "kernel tests pass with --divide", C.ok],
+  [6, 1, "18.6 s \u2192 1.96 s", "Kokoro, 5.1 s of speech, 4 vCPU", C.ok],
 ];
 
 const Captions: React.FC<{ lines: Line[] }> = ({ lines }) => {
@@ -35,7 +36,7 @@ const Captions: React.FC<{ lines: Line[] }> = ({ lines }) => {
   const o = Math.min(fade(f, line.from - 4, 6), interpolate(f, [end, end + 6], [1, 0], clamp));
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1246, height: 190, display: "flex", alignItems: "center", justifyContent: "center", opacity: o }}>
-      <div style={{ maxWidth: 2300, textAlign: "center", fontFamily, fontSize: 46, lineHeight: 1.3, color: line.clip ? C.ok : C.ink, fontWeight: 500 }}>
+      <div style={{ maxWidth: 2300, textAlign: "center", fontFamily, fontSize: 46, lineHeight: 1.3, color: line.clip === "fixed" ? C.ok : line.clip === "broken" ? C.bad : C.ink, fontWeight: 500 }}>
         {line.text}
       </div>
     </div>
@@ -67,19 +68,33 @@ const Card: React.FC<{ big: string; small: string; color: string; at: number }> 
   );
 };
 
-const Hook: React.FC<{ dur: number }> = ({ dur }) => {
+const ColdOpen: React.FC = () => {
   const f = useCurrentFrame();
-  const o = fade(f, 4, 14);
-  const dim = 0.1;
   return (
-    <AbsoluteFill>
-      <div style={{ position: "absolute", inset: 0, opacity: dim, filter: "blur(6px)" }}><Shot id="03" from={0} to={dur} /></div>
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", opacity: o, paddingBottom: 160 }}>
-        <div style={{ fontFamily: mono, fontSize: 230, color: C.bad, fontWeight: 500, letterSpacing: -4 }}>3,507</div>
-        <div style={{ fontFamily, fontSize: 64, color: C.ink, marginTop: 10 }}>of onnxruntime's 27,931 kernel tests fail on QNX 8.0 x86_64</div>
-        <div style={{ fontFamily, fontSize: 48, color: C.dim, marginTop: 24, opacity: fade(f, 150, 14) }}>No crash. No error. Just wrong numbers.</div>
-      </AbsoluteFill>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 140, opacity: fade(f, 2, 12) }}>
+      <div style={{ fontFamily: mono, fontSize: 40, color: C.dim, letterSpacing: 2 }}>A speech model on QNX 8.0 (QEMU, x86_64)</div>
     </AbsoluteFill>
+  );
+};
+
+const ClipPanel: React.FC<{ clip: Line; top?: number }> = ({ clip, top = 380 }) => {
+  const f = useCurrentFrame();
+  const good = clip.clip === "fixed";
+  const col = good ? C.ok : C.bad;
+  const o = Math.min(fade(f, clip.from - 6, 8), interpolate(f, [clip.from + clip.dur, clip.from + clip.dur + 10], [1, 0], clamp));
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", opacity: o }}>
+      <div style={{ background: "rgba(11,15,20,0.96)", border: `3px solid ${col}`, borderRadius: 28, padding: "44px 70px", display: "flex", alignItems: "center", gap: 44 }}>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", height: 140 }}>
+          {Array.from({ length: 14 }).map((_, i) => (
+            <div key={i} style={{ width: 14, borderRadius: 7, background: col,
+              height: good ? 30 + 90 * Math.abs(Math.sin((f - clip.from) / 4 + i * 0.9)) : 130 - 20 * ((Math.floor(f / 2) + i) % 2) }} />
+          ))}
+        </div>
+        <div style={{ fontFamily, fontSize: 54, color: C.ink }}>{good ? "After one setting change" : "First build"}<br />
+          <span style={{ color: C.dim, fontSize: 40 }}>{good ? "Kokoro, generated on QNX 8.0" : "Kokoro, generated on QNX 8.0: noise, no error"}</span></div>
+      </div>
+    </div>
   );
 };
 
@@ -88,7 +103,7 @@ const Title: React.FC = () => {
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", paddingBottom: 160, opacity: fade(f, 0, 14) }}>
       <div style={{ fontFamily, fontSize: 120, fontWeight: 700, color: C.ink }}>sherpa-onnx for QNX 8.0</div>
-      <div style={{ fontFamily, fontSize: 56, color: C.dim, marginTop: 24 }}>Offline speech AI, measured and correct</div>
+      <div style={{ fontFamily, fontSize: 56, color: C.dim, marginTop: 24 }}>Offline speech on QNX 8.0, and the one flag that fixed it</div>
       <div style={{ fontFamily: mono, fontSize: 44, color: C.acc, marginTop: 60 }}>github.com/codewarriorGeek/sherpa-onnx-qnx</div>
       <div style={{ fontFamily: mono, fontSize: 36, color: C.dim, marginTop: 20 }}>upstream: k2-fsa/sherpa-onnx#4473 · codelab: docs/codelab.md</div>
     </AbsoluteFill>
@@ -96,36 +111,33 @@ const Title: React.FC = () => {
 };
 
 const SceneView: React.FC<{ s: Scene }> = ({ s }) => {
-  const f = useCurrentFrame();
-  const switchAt = s.images.length > 1 ? s.lines[1].from - 6 : s.duration;
-  const clip = s.lines.find((l) => l.clip);
+  // picture segments: each line may change the image from its start
+  const segs: { id: string; from: number; to: number }[] = [];
+  s.lines.forEach((l, i) => {
+    const id = l.img ?? null;
+    const prev = segs[segs.length - 1];
+    if (id && (!prev || prev.id !== id)) {
+      const start = i === 0 ? 0 : l.from - 6;
+      if (prev) prev.to = start + 8;
+      segs.push({ id, from: start, to: s.duration });
+    }
+  });
   return (
     <AbsoluteFill style={{ background: C.bg }}>
-      {s.n === 1 ? <Hook dur={s.duration} /> : null}
-      {s.n === 11 ? <Title /> : null}
-      {s.n !== 1 && s.images.length > 0 ? <Shot id={s.images[0]} from={0} to={switchAt + 8} /> : null}
-      {s.images.length > 1 ? <Shot id={s.images[1]} from={switchAt} to={s.duration} /> : null}
+      {s.n === 1 ? <ColdOpen /> : null}
+      {segs.map((g, i) => g.id === "title"
+        ? <Sequence key={i} from={g.from} durationInFrames={g.to - g.from}><Title /></Sequence>
+        : <Shot key={i} id={g.id} from={g.from} to={g.to} />)}
       {CARDS.filter((c) => c[0] === s.n).map((c, i) => (
         <Card key={i} big={c[2]} small={c[3]} color={c[4]} at={s.lines[c[1]].from + 10} />
       ))}
-      {clip ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", justifyContent: "center", opacity: Math.min(fade(f, clip.from - 6, 8), interpolate(f, [clip.from + clip.dur, clip.from + clip.dur + 10], [1, 0], clamp)) }}>
-          <div style={{ background: "rgba(11,15,20,0.95)", border: `3px solid ${C.ok}`, borderRadius: 28, padding: "40px 64px", display: "flex", alignItems: "center", gap: 40 }}>
-            <div style={{ display: "flex", gap: 10, alignItems: "center", height: 120 }}>
-              {Array.from({ length: 14 }).map((_, i) => (
-                <div key={i} style={{ width: 14, borderRadius: 7, background: C.ok, height: 30 + 80 * Math.abs(Math.sin((f - clip.from) / 4 + i * 0.9)) }} />
-              ))}
-            </div>
-            <div style={{ fontFamily, fontSize: 52, color: C.ink }}>Generated on QNX 8.0<br /><span style={{ color: C.dim, fontSize: 40 }}>Kokoro, voice bm_george, 5.1 s in 1.96 s</span></div>
-          </div>
-        </div>
-      ) : null}
+      {s.lines.filter((l) => l.clip).map((l, i) => <ClipPanel key={i} clip={l} top={s.n === 7 ? 900 : 380} />)}
       {s.lines.map((l, i) => (
         <Sequence key={i} from={l.from} durationInFrames={l.dur + 2}>
           <Audio src={staticFile(l.src)} />
         </Sequence>
       ))}
-      {s.n !== 11 ? <Captions lines={s.lines} /> : null}
+      <Captions lines={s.lines} />
     </AbsoluteFill>
   );
 };
