@@ -1,46 +1,192 @@
 [
- {"n": 1, "title": "Cold open", "lines": [
-  {"clip": "broken"},
-  {"caption": "That's a speech model running on QNX, trying to say one sentence.",
-   "spoken": "That's a speech model running on Q N X, trying to say one sentence."},
-  {"caption": "Here's the same model, on the same machine, after I changed one setting.",
-   "spoken": "Here's the same model, on the same machine, after I changed one setting."},
-  {"clip": "fixed"},
-  {"caption": "This is the story of that one setting.",
-   "spoken": "This is the story of that one setting."}]},
- {"n": 2, "title": "Why", "lines": [
-  {"img": "01", "caption": "I wanted QNX developers to have a proper offline speech toolkit: wake words, speech recognition and natural voices, running on the device with no cloud.",
-   "spoken": "I wanted Q N X developers to have a proper offline speech toolkit: wake words, speech recognition and natural voices, running on the device with no cloud."},
-  {"caption": "sherpa-onnx does all of that on Linux, Android and iOS, but not on QNX. So I ported it.",
-   "spoken": "Sherpa onyx does all of that on Linux, Android and i O S, but not on Q N X. So I ported it."}]},
- {"n": 3, "title": "Wrong", "lines": [
-  {"img": "02", "caption": "It built. It ran. And the answers were wrong. The recogniser printed empty text, the voice was noise, and nothing reported an error.",
-   "spoken": "It built. It ran. And the answers were wrong. The recogniser printed empty text, the voice was noise, and nothing reported an error."}]},
- {"n": 4, "title": "Clues", "lines": [
-  {"img": "03", "caption": "When a port gives you garbage, it's tempting to blame the models. Instead, I ran onnxruntime's own tests on the QNX target. 3,507 of them failed.",
-   "spoken": "When a port gives you garbage, it's tempting to blame the models. Instead, I ran onyx runtime's own tests on the Q N X target. Three thousand five hundred and seven of them failed."},
-  {"caption": "A small 32 by 32 matrix multiply came back as -0.5, where the answer should have been nearly 56,000.",
-   "spoken": "A small thirty-two by thirty-two matrix multiply came back as minus zero point five, where the answer should have been nearly fifty-six thousand."},
-  {"img": "05", "caption": "With the slower, portable math kernels, every test passed. So the problem was in the hand-written assembly.",
-   "spoken": "With the slower, portable math kernels, every test passed. So the problem was in the hand-written assembly."},
-  {"caption": "But Linux runs those exact same files without trouble. So it wasn't the code. It was the tool that assembles it.",
-   "spoken": "But Linux runs those exact same files without trouble. So it wasn't the code. It was the tool that assembles it."}]},
- {"n": 5, "title": "Culprit", "lines": [
-  {"img": "06", "caption": "QNX's x86 assembler reads a forward slash as the start of a comment, unless you give it one option, --divide. So 32 / 4 became 32, and every math kernel worked on blocks of the wrong size.",
-   "spoken": "Q N X's x eighty-six assembler reads a forward slash as the start of a comment, unless you give it one option, called divide. So thirty-two divided by four became thirty-two, and every math kernel worked on blocks of the wrong size."},
-  {"caption": "Another developer had spotted this a few days earlier and reported it to the QNX ports project (issue 355). I confirmed it on AMD, across the full test suite, and added my results to their report.",
-   "spoken": "Another developer had spotted this a few days earlier and reported it to the Q N X ports project. I confirmed it on A M D, across the full test suite, and added my results to their report."}]},
- {"n": 6, "title": "One flag", "lines": [
-  {"img": "08", "caption": "With that one flag, all 27,931 tests pass, and speech recognition matches Linux word for word.",
-   "spoken": "With that one flag, all twenty-seven thousand nine hundred and thirty-one tests pass, and speech recognition matches Linux word for word."},
-  {"img": "11", "caption": "The voice is about nine times faster than with the portable kernels.",
-   "spoken": "The voice is about nine times faster than with the portable kernels."},
-  {"img": "12", "caption": "sherpa-onnx itself needed one line changed, and that's now a pull request upstream (#4473).",
-   "spoken": "Sherpa onyx itself needed one line changed, and that's now a pull request upstream."}]},
- {"n": 7, "title": "Lesson", "lines": [
-  {"img": "title", "caption": "I wrote it all up as a step-by-step codelab, with the lesson I learned the hard way: before you blame the models, run the library's own tests on the target.",
-   "spoken": "I wrote it all up as a step-by-step codelab, with the lesson I learned the hard way: before you blame the models, run the library's own tests on the target."},
-  {"caption": "So, one more time, on QNX:",
-   "spoken": "So, one more time, on Q N X."},
-  {"clip": "fixed"}]}
+ {
+  "n": 1,
+  "title": "Cold open",
+  "lines": [
+   {
+    "clip": "broken"
+   },
+   {
+    "caption": "That's a speech model running on QNX, trying to say one sentence.",
+    "spoken": "That's a speech model running on Q N X, trying to say one sentence."
+   },
+   {
+    "caption": "Here's the same model, on the same machine, after I changed one setting.",
+    "spoken": "Here's the same model, on the same machine, after I changed one setting."
+   },
+   {
+    "clip": "fixed"
+   },
+   {
+    "caption": "This is the story of that one setting.",
+    "spoken": "This is the story of that one setting."
+   }
+  ],
+  "cards": []
+ },
+ {
+  "n": 2,
+  "title": "Why",
+  "lines": [
+   {
+    "img": "01",
+    "caption": "I wanted QNX developers to have a proper offline speech toolkit: wake words, speech recognition and natural voices, running on the device with no cloud.",
+    "spoken": "I wanted Q N X developers to have a proper offline speech toolkit: wake words, speech recognition and natural voices, running on the device with no cloud."
+   },
+   {
+    "caption": "sherpa-onnx does all of that on Linux, Android and iOS, but not on QNX. So I ported it.",
+    "spoken": "Sherpa onyx does all of that on Linux, Android and i O S, but not on Q N X. So I ported it."
+   }
+  ],
+  "cards": []
+ },
+ {
+  "n": 3,
+  "title": "Wrong",
+  "lines": [
+   {
+    "caption": "It built. It ran. And the answers were wrong. The recogniser printed empty text, the voice was noise, and nothing reported an error.",
+    "spoken": "It built. It ran. And the answers were wrong. The recogniser printed empty text, the voice was noise, and nothing reported an error.",
+    "term": {
+     "rec": "broken",
+     "sync_word": "empty",
+     "sync_match": "\"text\": \"\"",
+     "speed": 1.0
+    }
+   }
+  ],
+  "cards": [],
+  "hold_term": true
+ },
+ {
+  "n": 4,
+  "title": "Clues",
+  "lines": [
+   {
+    "img": "03",
+    "caption": "When a port gives you garbage, it's tempting to blame the models. Instead, I ran onnxruntime's own tests on the QNX target. 3,507 of them failed.",
+    "spoken": "When a port gives you garbage, it's tempting to blame the models. Instead, I ran onyx runtime's own tests on the Q N X target. Three thousand five hundred and seven of them failed."
+   },
+   {
+    "caption": "A small 32 by 32 matrix multiply came back as -0.5, where the answer should have been nearly 56,000.",
+    "spoken": "A small thirty-two by thirty-two matrix multiply came back as minus zero point five, where the answer should have been nearly fifty-six thousand."
+   },
+   {
+    "img": "05",
+    "caption": "With the slower, portable math kernels, every test passed. So the problem was in the hand-written assembly.",
+    "spoken": "With the slower, portable math kernels, every test passed. So the problem was in the hand-written assembly."
+   },
+   {
+    "caption": "But Linux runs those exact same files without trouble. So it wasn't the code. It was the tool that assembles it.",
+    "spoken": "But Linux runs those exact same files without trouble. So it wasn't the code. It was the tool that assembles it."
+   }
+  ],
+  "cards": [
+   [
+    0,
+    "3",
+    "3,507",
+    "of onnxruntime's kernel tests fail on QNX",
+    "bad"
+   ],
+   [
+    1,
+    "minus",
+    "-0.5",
+    "returned, where 55,967 was expected",
+    "bad"
+   ]
+  ]
+ },
+ {
+  "n": 5,
+  "title": "Culprit",
+  "lines": [
+   {
+    "caption": "QNX's x86 assembler reads a forward slash as the start of a comment, unless you give it one option, --divide. So 32 / 4 became 32, and every math kernel worked on blocks of the wrong size.",
+    "spoken": "Q N X's x eighty-six assembler reads a forward slash as the start of a comment, unless you give it one option, called divide. So thirty-two divided by four became thirty-two, and every math kernel worked on blocks of the wrong size.",
+    "term": {
+     "rec": "asm",
+     "sync_word": "became",
+     "sync_match": "0x20",
+     "speed": 0.25,
+     "fit": true
+    }
+   },
+   {
+    "caption": "Another developer had spotted this a few days earlier and reported it to the QNX ports project (issue 355). I confirmed it on AMD, across the full test suite, and added my results to their report.",
+    "spoken": "Another developer had spotted this a few days earlier and reported it to the Q N X ports project. I confirmed it on A M D, across the full test suite, and added my results to their report."
+   }
+  ],
+  "cards": [
+   [
+    0,
+    "became",
+    "32 / 4 = 32",
+    "without --divide",
+    "bad"
+   ]
+  ]
+ },
+ {
+  "n": 6,
+  "title": "One flag",
+  "lines": [
+   {
+    "img": "08",
+    "caption": "With that one flag, all 27,931 tests pass.",
+    "spoken": "With that one flag, all twenty-seven thousand nine hundred and thirty-one tests pass."
+   },
+   {
+    "term": {
+     "rec": "fixed",
+     "sync_word": "matches",
+     "sync_match": "AFTER EARLY",
+     "speed": 1.0
+    },
+    "caption": "Speech recognition now matches Linux word for word, and the voice is nearly ten times faster than with the portable kernels.",
+    "spoken": "Speech recognition now matches Linux word for word, and the voice is nearly ten times faster than with the portable kernels."
+   },
+   {
+    "img": "12",
+    "caption": "sherpa-onnx itself needed one line changed, and that's now a pull request upstream (#4473).",
+    "spoken": "Sherpa onyx itself needed one line changed, and that's now a pull request upstream."
+   }
+  ],
+  "cards": [
+   [
+    0,
+    "27",
+    "27,931 of 27,931",
+    "kernel tests pass with --divide",
+    "ok"
+   ],
+   [
+    1,
+    "faster",
+    "5.1 s of speech in 1.6 s",
+    "portable kernels: 18.6 s",
+    "ok"
+   ]
+  ]
+ },
+ {
+  "n": 7,
+  "title": "Lesson",
+  "lines": [
+   {
+    "img": "title",
+    "caption": "I wrote it all up as a step-by-step codelab, with the lesson I learned the hard way: before you blame the models, run the library's own tests on the target.",
+    "spoken": "I wrote it all up as a step-by-step codelab, with the lesson I learned the hard way: before you blame the models, run the library's own tests on the target."
+   },
+   {
+    "caption": "So, one more time, on QNX:",
+    "spoken": "So, one more time, on Q N X."
+   },
+   {
+    "clip": "fixed"
+   }
+  ],
+  "cards": []
+ }
 ]

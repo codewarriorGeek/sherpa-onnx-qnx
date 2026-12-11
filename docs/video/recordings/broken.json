@@ -1,0 +1,78 @@
+[
+ {
+  "t": 0.0,
+  "text": "$ /data/sherpa/test_on_qnx.sh /data/sherpa/lib-nodivide"
+ },
+ {
+  "t": 0.19,
+  "text": "QNX codriver 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64"
+ },
+ {
+  "t": 0.67,
+  "text": "sherpa-onnx version : 2.0.3"
+ },
+ {
+  "t": 0.67,
+  "text": "onnxruntime version : 1.23.2"
+ },
+ {
+  "t": 0.67,
+  "text": "== 1. keyword spotting (zipformer KWS 3.3M, int8)"
+ },
+ {
+  "t": 2.82,
+  "text": "{\"start_time\":0.00, \"keyword\": \"LIGHT UP\", \"timestamps\": [2.96, 3.00, 3.04, 3.20], \"tokens\":[\" \", \"L\", \"IGHT\", \" UP\"]}"
+ },
+ {
+  "t": 2.82,
+  "text": "{\"start_time\":0.00, \"keyword\": \"LOVELY CHILD\", \"timestamps\": [3.68, 3.92, 4.20, 4.32, 4.36], \"tokens\":[\" LOVE\", \"LY\", \" CHI\", \"L\", \"D\"]}"
+ },
+ {
+  "t": 2.83,
+  "text": "== 2. voice activity detection (Silero)"
+ },
+ {
+  "t": 2.96,
+  "text": "Saved to /tmp/vad_out.wav"
+ },
+ {
+  "t": 2.97,
+  "text": "== 3. streaming speech recognition (zipformer 20M, int8)"
+ },
+ {
+  "t": 4.47,
+  "text": "Number of threads: 2, Elapsed seconds: 0.31, Audio duration (s): 6.6, Real time factor (RTF) = 0.31/6.6 = 0.047"
+ },
+ {
+  "t": 4.47,
+  "text": "{ \"text\": \"\""
+ },
+ {
+  "t": 4.47,
+  "text": "Number of threads: 2, Elapsed seconds: 0.59, Audio duration (s): 17, Real time factor (RTF) = 0.59/17 = 0.035"
+ },
+ {
+  "t": 4.5,
+  "text": "{ \"text\": \"\""
+ },
+ {
+  "t": 4.5,
+  "text": "== 4. text to speech (Kokoro multi-lang v1.0, voice bm_george)"
+ },
+ {
+  "t": 10.32,
+  "text": "Audio duration: 26.800 s"
+ },
+ {
+  "t": 10.32,
+  "text": "Real-time factor (RTF): 3.381/26.800 = 0.126"
+ },
+ {
+  "t": 10.34,
+  "text": "Saved to /tmp/k.wav successfully!"
+ },
+ {
+  "t": 10.59,
+  "text": "$"
+ }
+]

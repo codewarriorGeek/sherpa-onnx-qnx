@@ -1,0 +1,42 @@
+[
+ {
+  "t": 0.0,
+  "text": "$ printf '.intel_syntax noprefix\\n.equ X, 32 / 4\\nmov eax, X\\n' > div.s"
+ },
+ {
+  "t": 0.19,
+  "text": "$ ntox86_64-as div.s -o a.o && ntox86_64-objdump -d -M intel a.o | grep mov"
+ },
+ {
+  "t": 0.39,
+  "text": "   0:    b8 20 00 00 00           mov    eax,0x20"
+ },
+ {
+  "t": 0.39,
+  "text": "$ ntox86_64-as --divide div.s -o b.o && ntox86_64-objdump -d -M intel b.o | grep mov"
+ },
+ {
+  "t": 0.58,
+  "text": "   0:    b8 08 00 00 00           mov    eax,0x8"
+ },
+ {
+  "t": 0.58,
+  "text": "$ python3 tests/test_asm_divide.py"
+ },
+ {
+  "t": 0.85,
+  "text": "PASS: QNX as without --divide reads '32 / 4' as 32 (got 32)"
+ },
+ {
+  "t": 0.85,
+  "text": "PASS: QNX as with --divide computes 32 / 4 = 8 (got 8)"
+ },
+ {
+  "t": 0.85,
+  "text": "2 of 2 checks passed"
+ },
+ {
+  "t": 0.85,
+  "text": "$"
+ }
+]

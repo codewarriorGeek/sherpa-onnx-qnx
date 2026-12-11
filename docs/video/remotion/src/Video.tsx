@@ -8,8 +8,12 @@ const { fontFamily } = loadFont("normal", { weights: ["400", "600", "700"], subs
 const { fontFamily: mono } = loadMono("normal", { weights: ["400", "500"], subsets: ["latin"] });
 const C = { bg: "#0b0f14", ink: "#e6edf3", dim: "#8b949e", ok: "#3fb950", bad: "#f85149", acc: "#58a6ff", warn: "#d29922" };
 
-type Line = { text: string; src: string; from: number; dur: number; clip?: string; img?: string | null };
-type Scene = { n: number; duration: number; lines: Line[] };
+type TermLine = { t: number; text: string };
+type Term = { lines: TermLine[]; speed: number; start: number };
+type Sub = { text: string; from: number };
+type Line = { text: string; src: string; from: number; dur: number; clip?: string; img?: string | null; subs: Sub[]; term?: Term };
+type CardT = { at: number; big: string; small: string; color: string; top: number };
+type Scene = { n: number; duration: number; lines: Line[]; cards: CardT[] };
 const scenes = data.scenes as Scene[];
 const IMGS: Record<string, string> = {
   "01": "01_architecture", "02": "02_symptom", "03": "03_kernel_tests_fail", "04": "04_failures_by_kernel",
@@ -19,25 +23,41 @@ const IMGS: Record<string, string> = {
 const clamp = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
 const fade = (f: number, a: number, len = 10) => interpolate(f, [a, a + len], [0, 1], clamp);
 
-// big number cards, timed to the start of a narration line: [scene, line, big, small, colour]
-const CARDS: [number, number, string, string, string][] = [
-  [4, 0, "3,507", "of onnxruntime's kernel tests fail on QNX", C.bad],
-  [4, 1, "-0.5", "returned, where 55,967 was expected", C.bad],
-  [5, 0, "32 / 4 = 32", "without --divide", C.bad],
-  [6, 0, "27,931 of 27,931", "kernel tests pass with --divide", C.ok],
-  [6, 1, "18.6 s \u2192 1.96 s", "Kokoro, 5.1 s of speech, 4 vCPU", C.ok],
-];
-
 const Captions: React.FC<{ lines: Line[] }> = ({ lines }) => {
   const f = useCurrentFrame();
   const line = [...lines].reverse().find((l) => f >= l.from - 4);
   if (!line) return null;
+  const sub = [...line.subs].reverse().find((x) => f >= x.from - 3) ?? line.subs[0];
   const end = line.from + line.dur + 6;
-  const o = Math.min(fade(f, line.from - 4, 6), interpolate(f, [end, end + 6], [1, 0], clamp));
+  const o = Math.min(fade(f, sub.from - 3, 5), interpolate(f, [end, end + 6], [1, 0], clamp));
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1246, height: 190, display: "flex", alignItems: "center", justifyContent: "center", opacity: o }}>
-      <div style={{ maxWidth: 2300, textAlign: "center", fontFamily, fontSize: 46, lineHeight: 1.3, color: line.clip === "fixed" ? C.ok : line.clip === "broken" ? C.bad : C.ink, fontWeight: 500 }}>
-        {line.text}
+      <div style={{ maxWidth: 2300, textAlign: "center", fontFamily, fontSize: 50, lineHeight: 1.3, color: line.clip === "fixed" ? C.ok : line.clip === "broken" ? C.bad : C.ink, fontWeight: 500 }}>
+        {sub.text}
+      </div>
+    </div>
+  );
+};
+
+// A real recorded terminal session, replayed with its recorded timing (or stretched by "speed").
+const Terminal: React.FC<{ term: Term; from: number; to: number; title: string }> = ({ term, from, to, title }) => {
+  const f = useCurrentFrame();
+  const o = Math.min(fade(f, from, 10), interpolate(f, [to - 8, to], [1, 0], clamp));
+  const shown = term.lines.filter((l) => term.start + (l.t / term.speed) * 30 <= f);
+  const last = shown.slice(-24);
+  const color = (t: string) => t.startsWith("$") ? C.acc : /"text": ""/.test(t) ? C.bad : /"text": "[A-Z]/.test(t) || /PASS/.test(t) ? C.ok
+    : /0x20/.test(t) ? C.bad : /0x8\b/.test(t) ? C.ok : /Real-time factor|Audio duration/.test(t) ? C.warn : /^==/.test(t) ? C.dim : C.ink;
+  const speedNote = Math.abs(term.speed - 1) < 0.01 ? "replayed at real speed" : `slowed down ${Math.round(1 / term.speed)}x`;
+  return (
+    <div style={{ position: "absolute", left: 213, top: 26, width: 2133, height: 1200, opacity: o, borderRadius: 20, overflow: "hidden",
+      background: "#05080c", border: "2px solid #222a33", boxShadow: "0 20px 80px rgba(0,0,0,0.6)" }}>
+      <div style={{ height: 64, background: "#161b22", display: "flex", alignItems: "center", gap: 14, padding: "0 28px", fontFamily: mono, fontSize: 28, color: C.dim }}>
+        <span style={{ width: 16, height: 16, borderRadius: 8, background: C.bad }} /><span style={{ width: 16, height: 16, borderRadius: 8, background: C.warn }} />
+        <span style={{ width: 16, height: 16, borderRadius: 8, background: C.ok }} />
+        <span style={{ marginLeft: 18 }}>{title}</span><span style={{ marginLeft: "auto", color: C.warn }}>real recording · {speedNote}</span>
+      </div>
+      <div style={{ padding: "24px 32px", fontFamily: mono, fontSize: 30, lineHeight: 1.42, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
+        {last.map((l, i) => <div key={i} style={{ color: color(l.text) }}>{l.text.length > 150 ? l.text.slice(0, 150) + "…" : l.text}</div>)}
       </div>
     </div>
   );
@@ -55,12 +75,12 @@ const Shot: React.FC<{ id: string; from: number; to: number }> = ({ id, from, to
   );
 };
 
-const Card: React.FC<{ big: string; small: string; color: string; at: number }> = ({ big, small, color, at }) => {
+const Card: React.FC<{ big: string; small: string; color: string; at: number; top?: number }> = ({ big, small, color, at, top = 800 }) => {
   const f = useCurrentFrame();
   const o = Math.min(fade(f, at, 8), interpolate(f, [at + 120, at + 132], [1, 0], clamp));
   const y = interpolate(f, [at, at + 14], [30, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
   return (
-    <div style={{ position: "absolute", right: 280, top: 800, opacity: o, transform: `translateY(${y}px)`, background: "rgba(11,15,20,0.94)",
+    <div style={{ position: "absolute", right: 280, top, opacity: o, transform: `translateY(${y}px)`, background: "#0b0f14",
       border: `3px solid ${color}`, borderRadius: 24, padding: "28px 44px", textAlign: "right" }}>
       <div style={{ fontFamily: mono, fontSize: 96, fontWeight: 500, color }}>{big}</div>
       <div style={{ fontFamily, fontSize: 36, color: C.ink, marginTop: 6 }}>{small}</div>
@@ -110,16 +130,21 @@ const Title: React.FC = () => {
   );
 };
 
+const TERM_TITLE: Record<string, string> = {
+  broken: "QNX 8.0 target · onnxruntime as the community port builds it",
+  fixed: "QNX 8.0 target · onnxruntime built with -Wa,--divide",
+  asm: "build host · QNX SDP 8.0 assembler (ntox86_64-as)",
+};
+
 const SceneView: React.FC<{ s: Scene }> = ({ s }) => {
-  // picture segments: each line may change the image from its start
-  const segs: { id: string; from: number; to: number }[] = [];
+  const segs: { id: string; from: number; to: number; term?: Term }[] = [];
   s.lines.forEach((l, i) => {
     const id = l.img ?? null;
     const prev = segs[segs.length - 1];
     if (id && (!prev || prev.id !== id)) {
       const start = i === 0 ? 0 : l.from - 6;
       if (prev) prev.to = start + 8;
-      segs.push({ id, from: start, to: s.duration });
+      segs.push({ id, from: start, to: s.duration, term: l.term });
     }
   });
   return (
@@ -127,10 +152,10 @@ const SceneView: React.FC<{ s: Scene }> = ({ s }) => {
       {s.n === 1 ? <ColdOpen /> : null}
       {segs.map((g, i) => g.id === "title"
         ? <Sequence key={i} from={g.from} durationInFrames={g.to - g.from}><Title /></Sequence>
-        : <Shot key={i} id={g.id} from={g.from} to={g.to} />)}
-      {CARDS.filter((c) => c[0] === s.n).map((c, i) => (
-        <Card key={i} big={c[2]} small={c[3]} color={c[4]} at={s.lines[c[1]].from + 10} />
-      ))}
+        : g.id.startsWith("term:") && g.term
+          ? <Terminal key={i} term={g.term} from={g.from} to={g.to} title={TERM_TITLE[g.id.slice(5)] ?? ""} />
+          : <Shot key={i} id={g.id} from={g.from} to={g.to} />)}
+      {s.cards.map((c, i) => <Card key={i} big={c.big} small={c.small} color={c.color} at={c.at} top={c.top} />)}
       {s.lines.filter((l) => l.clip).map((l, i) => <ClipPanel key={i} clip={l} top={s.n === 7 ? 900 : 380} />)}
       {s.lines.map((l, i) => (
         <Sequence key={i} from={l.from} durationInFrames={l.dur + 2}>
