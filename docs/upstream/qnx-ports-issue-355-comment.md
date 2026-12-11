@@ -1,6 +1,6 @@
-# Comment for qnx-ports/build-files#355 (not yet posted)
+# Comment on qnx-ports/build-files#355: posted 11 Dec 2026 as https://github.com/qnx-ports/build-files/issues/355#issuecomment-7613775375
 
-Our own issue draft became a duplicate when we found #355, so we add our results there instead.
+Our own issue draft became a duplicate when we found #355, so we added our results there instead.
 
 ---
 
