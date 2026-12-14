@@ -4,6 +4,8 @@
 
 sherpa-onnx (k2-fsa, Apache-2.0) is a widely used toolkit for on-device speech. It runs on Linux, Android, iOS, Windows and many embedded boards, but not on QNX. This repository ports it to QNX 8.0 x86_64, on top of onnxruntime from the [QNX community ports](https://github.com/qnx-ports). On the way we hit a silent wrong-results bug in onnxruntime's x86_64 kernels on QNX; with the fix below, **all 27,931 of onnxruntime's kernel tests pass on QNX 8.0** and speech runs well under real time.
 
+Video (under 3 minutes): https://youtu.be/po-Iihfy2LA
+
 Step-by-step tutorial: [docs/codelab.md](docs/codelab.md). Upstream fix: [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473).
 
 ## Results on QNX 8.0 (QEMU/KVM, 4 vCPU, x86_64)
