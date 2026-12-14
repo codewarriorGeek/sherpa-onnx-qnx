@@ -17,7 +17,7 @@ Step-by-step tutorial: [docs/codelab.md](docs/codelab.md). Upstream fix: [k2-fsa
 | Streaming speech recognition | zipformer en 20M, int8 | 2 of 2 test files word for word the same as the official Linux build; real-time factor 0.04 to 0.06 (17 s of audio in 0.65 s) |
 | Text to speech | Kokoro multi-lang v1.0 (full precision), voice bm_george | 5.1 s of speech in 1.96 s (real-time factor 0.38); transcribed back word for word |
 
-Log: [`evidence/test_on_qnx.log`](evidence/test_on_qnx.log), checked by `tests/check_qnx_log.py` (9 of 9; the unfixed build scores 4 of 9). Audio, "Speech synthesis is running on Q N X eight, on the target itself.": [rendered on QNX](evidence/kokoro_bm_george_on_qnx.wav) and [by the official Linux build](evidence/kokoro_bm_george_linux_reference.wav) for comparison.
+Log: [`evidence/test_on_qnx.log`](evidence/test_on_qnx.log), checked by `tests/test_qnx_log.py` (9 of 9; the unfixed build scores 4 of 9). Audio, "Speech synthesis is running on Q N X eight, on the target itself.": [rendered on QNX](evidence/kokoro_bm_george_on_qnx.wav) and [by the official Linux build](evidence/kokoro_bm_george_linux_reference.wav) for comparison.
 
 ## The onnxruntime bug on QNX x86_64, and its fix
 
@@ -130,7 +130,7 @@ python3 tests/test_asm_divide.py         # the assembler quirk and its fix (2 ch
 /data/sherpa/test_on_qnx.sh > run.log                            # the four capabilities
 /data/sherpa/test_on_qnx.sh /data/sherpa/lib-generic > slow.log  # the same with portable kernels
 # on the host:
-python3 tests/check_qnx_log.py run.log --max-tts-rtf 1.0          # 9 of 9
+python3 tests/test_qnx_log.py run.log --max-tts-rtf 1.0          # 9 of 9
 ```
 
 ## Related

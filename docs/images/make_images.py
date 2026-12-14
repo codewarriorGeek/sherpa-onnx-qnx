@@ -217,15 +217,15 @@ def build(args):
 
     # 10 checker before/after
     def chk(f):
-        r = subprocess.run([sys.executable, os.path.join(REPO, "tests", "check_qnx_log.py"), os.path.join(ev, f),
+        r = subprocess.run([sys.executable, os.path.join(REPO, "tests", "test_qnx_log.py"), os.path.join(ev, f),
                             "--max-tts-rtf", "1.0"], capture_output=True, text=True)
-        return ["$ python3 tests/check_qnx_log.py " + f + " --max-tts-rtf 1.0"] + r.stdout.strip().splitlines()
+        return ["$ python3 tests/test_qnx_log.py " + f + " --max-tts-rtf 1.0"] + r.stdout.strip().splitlines()
     imgs["10_checks_before_after"] = page(
         "Checked against the official Linux build: 9 of 9",
         "A host-side checker with the expected results written down before the run. The unfixed build fails it.",
         "<div class='row'>" + term("with --divide", chk("test_on_qnx.log"), 27)
         + term("without --divide", chk("test_on_qnx_without_divide.log"), 27) + "</div>",
-        "tests/check_qnx_log.py")
+        "tests/test_qnx_log.py")
 
     # 11 speed
     sp = ("<div style='flex:1;display:flex;flex-direction:column;justify-content:center;gap:50px'>"

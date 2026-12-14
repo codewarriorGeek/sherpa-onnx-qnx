@@ -3,7 +3,7 @@
 the run (the official Linux build's output for the same models and files).
 
     /data/sherpa/test_on_qnx.sh > run.log        (on the QNX target)
-    python3 tests/check_qnx_log.py run.log [--max-tts-rtf 1.0]
+    python3 tests/test_qnx_log.py run.log [--max-tts-rtf 1.0]
 
 Exits 0 when every check passes. A wrong-kernel onnxruntime fails it: the
 recogniser returns empty text, which is how the bug in the README showed up.
