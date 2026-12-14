@@ -16,6 +16,7 @@ Target: QNX 8.0 (SDP 8.0, Build 141) x86_64 in QEMU/KVM (`-cpu host`, AMD Zen 5 
 | Kokoro output is the intended sentence | transcribed back by a separate recogniser (Whisper) on the host: "Speech synthesis is running on QNX8, on the target itself." | copy `/tmp/kokoro_qnx.wav` to the host and transcribe | `evidence/kokoro_bm_george_on_qnx.wav` |
 | Speed with the fix vs portable kernels (same VM) | recognition, 17 s file: 0.65 s vs 2.3 s; Kokoro full precision, 5.1 s of speech: 1.96 s vs 18.6 s | the two target runs above | `evidence/test_on_qnx.log`, `evidence/test_on_qnx_portable_kernels.log` (int8 Kokoro) and the README |
 | The source change builds where upstream does not | upstream `parse-options.h` fails on QNX (`'setlinebuf' was not declared`); with the patch it compiles on QNX and Linux | `q++ -Vgcc_ntox86_64_cxx -std=c++17 -c -I. sherpa-onnx/csrc/parse-options.cc` in a sherpa-onnx checkout | [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473) |
+| Recognition is repeatable on QNX | 20 of 20 runs of streaming recognition gave identical text on the target; real-time factor 0.043 to 0.054 | `/data/sherpa/determinism_on_qnx.sh 20` on the target (script: `scripts/determinism_on_qnx.sh`) | `evidence/determinism_on_qnx.log` |
 
 Single runs unless stated; speeds vary by a few percent between runs.
 
