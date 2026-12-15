@@ -1,4 +1,4 @@
-# Pull request to k2-fsa/sherpa-onnx: opened 10 Dec 2026 as https://github.com/k2-fsa/sherpa-onnx/pull/4473
+# Pull request to k2-fsa/sherpa-onnx: opened 10 Dec 2026 as https://github.com/k2-fsa/sherpa-onnx/pull/4473, merged 11 Dec 2026
 
 **Title:** Use standard setvbuf instead of BSD setlinebuf in ParseOptions
 

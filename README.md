@@ -6,7 +6,7 @@ sherpa-onnx (k2-fsa, Apache-2.0) is a widely used toolkit for on-device speech. 
 
 Video (under 3 minutes): https://youtu.be/po-Iihfy2LA
 
-Step-by-step tutorial: [docs/codelab.md](docs/codelab.md). Upstream fix: [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473).
+Step-by-step tutorial: [docs/codelab.md](docs/codelab.md). **Upstream: both fixes are merged.** The one source change sherpa-onnx needed, [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473), was merged on 11 December 2026. The onnxruntime assembler fix was merged into the QNX community ports the same day ([qnx-ports/build-files#372](https://github.com/qnx-ports/build-files/pull/372), by the developer who reported [#355](https://github.com/qnx-ports/build-files/issues/355)); our full-suite results are in that issue, and the QNX ports maintainer thanked us for the broader analysis.
 
 ## Results on QNX 8.0 (QEMU/KVM, 4 vCPU, x86_64)
 
@@ -45,7 +45,7 @@ as (Linux binutils)     div.s   ->  mov eax,0x8
 |---|---|
 | onnxruntime's MLAS x86_64 kernels return wrong numbers on QNX (assembler `/` quirk) | `-Wa,--divide` in the onnxruntime build (`scripts/build_onnxruntime.sh`); the portable-kernel build (`scripts/build_onnxruntime_generic.sh`) stays as a cross-check |
 | CMake's QNX platform has no `WHOLE_ARCHIVE` link feature (used by sherpa-onnx's Kaldi dependencies) | define it in `scripts/qnx-x86_64.toolchain.cmake` (QNX links with GNU ld, as on Linux) |
-| `setlinebuf()` is BSD-only and missing on QNX | `patches/0001-parse-options-use-setvbuf.patch`: standard C `setvbuf(stderr, nullptr, _IOLBF, 0)`; sent upstream as [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473) |
+| `setlinebuf()` is BSD-only and missing on QNX | `patches/0001-parse-options-use-setvbuf.patch`: standard C `setvbuf(stderr, nullptr, _IOLBF, 0)`; merged upstream as [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473) (11 Dec 2026) |
 | QNX has no `libpthread` (threads are in libc), but simple-sentencepiece links `pthread` | an empty `libpthread.a` on the link path (`scripts/build_sherpa.sh`) |
 | The SDP's make 4.4 passes a `fifo:` jobserver that Ubuntu 24.04's gmake 4.3 cannot read (host tools inside the onnxruntime dependencies) | a `gmake` wrapper that drops it (`scripts/build_onnxruntime.sh`) |
 | onnxruntime's dependency build needs a host C++ compiler, git and patch in the SDP container | `apt install g++ git patch` |
@@ -109,7 +109,7 @@ Made from the real logs by `docs/images/make_images.py`.
 | It runs on QNX 8.0 | `evidence/test_on_qnx.log` (`uname`: QNX 8.0.0 x86_64), reproduced with the commands below |
 | Every number and the command behind it | [CLAIMS.md](CLAIMS.md) |
 | The bug, its cause and the fix, tested | the section above, `tests/test_asm_divide.py`, `evidence/mlas_test_summary.txt` |
-| Contribution back | [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473); our test results added to [qnx-ports/build-files#355](https://github.com/qnx-ports/build-files/issues/355) |
+| Contribution back | [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473) merged 11 Dec 2026; full-suite results in [qnx-ports/build-files#355](https://github.com/qnx-ports/build-files/issues/355), whose fix [#372](https://github.com/qnx-ports/build-files/pull/372) was merged the same day |
 | Learn to do it yourself | [docs/codelab.md](docs/codelab.md) |
 
 **What is real and what is simulated:** everything runs on QNX 8.0 itself, in QEMU with KVM on an x86_64 PC; there is no physical QNX board. The models and test audio are the official sherpa-onnx releases, unchanged. Nothing is simulated or mocked; the only host-side steps are building, copying files and listening to the WAV files.
