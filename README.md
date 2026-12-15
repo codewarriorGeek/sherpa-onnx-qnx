@@ -6,7 +6,7 @@ sherpa-onnx (k2-fsa, Apache-2.0) is a widely used toolkit for on-device speech. 
 
 Video (under 3 minutes): https://youtu.be/po-Iihfy2LA
 
-Step-by-step tutorial: [docs/codelab.md](docs/codelab.md). **Upstream: both fixes are merged.** The one source change sherpa-onnx needed, [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473), was merged on 11 December 2026. The onnxruntime assembler fix was merged into the QNX community ports the same day ([qnx-ports/build-files#372](https://github.com/qnx-ports/build-files/pull/372), by the developer who reported [#355](https://github.com/qnx-ports/build-files/issues/355)); our full-suite results are in that issue, and the QNX ports maintainer thanked us for the broader analysis.
+Step-by-step tutorial: [docs/codelab.md](docs/codelab.md). **Upstream: both fixes are merged.** The one source change sherpa-onnx needed, [k2-fsa/sherpa-onnx#4473](https://github.com/k2-fsa/sherpa-onnx/pull/4473), was merged on 11 December 2026. The onnxruntime assembler fix was merged into the QNX community ports the same day ([qnx-ports/build-files#372](https://github.com/qnx-ports/build-files/pull/372), by the developer who reported [#355](https://github.com/qnx-ports/build-files/issues/355)); our full-suite results are in that issue, and the maintainer who merged the fix thanked us for the broader analysis.
 
 ## Results on QNX 8.0 (QEMU/KVM, 4 vCPU, x86_64)
 
